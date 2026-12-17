@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="A thoughtful, offline-first court dictation workspace concept for Hindi, English and mixed-language typing.">
+  <title>Nyaya Scribe — Court dictation, kept in your hands</title>
+  <style>
+    :root {
+      --paper: #f5f3ed;
+      --paper-2: #eeece4;
+      --surface: #fffefa;
+      --surface-muted: #f9f8f3;
+      --ink: #1d2827;
+      --ink-soft: #52605c;
+      --muted: #77827c;
+      --line: #dddcd2;
+      --line-dark: #c7c9bd;
+      --green: #1d554b;
+      --green-deep: #123d36;
+      --green-light: #e4eee9;
+      --saffron: #ba7547;
+      --saffron-light: #f4e9dc;
+      --warning: #865f18;
+      --warning-bg: #fff0c9;
+      --danger: #a34436;
+      --shadow: 0 20px 60px rgba(36, 47, 42, .09);
+      --shadow-soft: 0 8px 24px rgba(36, 47, 42, .06);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max: 1200px;
+      --sans: "Aptos", "Segoe UI", "Noto Sans", "Nirmala UI", system-ui, sans-serif;
+      --serif: "Georgia", "Noto Serif", "Nirmala UI", serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.55 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body, button, input, select, textarea { font-family: var(--sans); }
+    button, input, select, textarea { color: inherit; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button { font-size: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible, [contenteditable="true"]:focus-visible {
+      outline: 3px solid rgba(186, 117, 71, .55);
+      outline-offset: 3px;
+    }
+    .container { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245, 243, 237, .88);
+      border-bottom: 1px solid rgba(221, 220, 210, .75);
+      backdrop-filter: blur(16px);
+      transition: box-shadow .25s ease, background .25s ease;
+    }
+    .site-header.scrolled { box-shadow: 0 8px 26px rgba(29, 40, 39, .06); background: rgba(245, 243, 237, .96); }
+    .nav-wrap { display: flex; align-items: center; justify-content: space-between; min-height: 78px; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      color: #fff; background: var(--green); box-shadow: 0 6px 15px rgba(29, 85, 75, .2);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-word { font-weight: 700; letter-spacing: -.04em; font-size: 19px; }
+    .brand-word span { color: var(--green); }
+    .site-nav { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 3vw, 36px); margin-left: auto; }
+    .site-nav a { color: var(--ink-soft); font-size: 13px; font-weight: 600; position: relative; padding: 8px 0; transition: color .2s ease; }
+    .site-nav a::after { content: ""; position: absolute; left: 0; bottom: 1px; width: 100%; height: 1px; background: var(--saffron); transform: scaleX(0); transform-origin: right; transition: transform .22s ease; }
+    .site-nav a:hover, .site-nav a.active { color: var(--green); }
+    .site-nav a:hover::after, .site-nav a.active::after { transform: scaleX(1); transform-origin: left; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle { display: none; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 46px; padding: 0 19px; border: 1px solid transparent; border-radius: 999px;
+      font-size: 13px; line-height: 1; font-weight: 700; letter-spacing: -.01em;
+      cursor: pointer; transition: transform .18s ease, background .18s ease, box-shadow .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button:active { transform: translateY(0) scale(.985); }
+    .button svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    .button-primary { color: white; background: var(--green); box-shadow: 0 7px 18px rgba(29, 85, 75, .16); }
+    .button-primary:hover { background: var(--green-deep); box-shadow: 0 10px 23px rgba(29, 85, 75, .22); }
+    .button-quiet { border-color: var(--line-dark); background: rgba(255,255,255,.45); color: var(--ink); }
+    .button-quiet:hover { border-color: var(--green); background: white; color: var(--green); }
+    .button-small { min-height: 38px; padding: 0 14px; font-size: 12px; }
+    .button-danger { background: #fff7f4; color: var(--danger); border-color: #e7c8c1; }
+    .button-danger:hover { background: #fceae5; }
+    .button-approve { background: var(--green); color: white; }
+    .button-approve:hover { background: var(--green-deep); }
+    .button:disabled { opacity: .48; cursor: not-allowed; transform: none; box-shadow: none; }
+    .hero { position: relative; overflow: hidden; padding: 86px 0 74px; }
+    .hero::before {
+      content: ""; position: absolute; width: 680px; height: 680px; right: -180px; top: -280px; border-radius: 50%;
+      border: 1px solid rgba(29, 85, 75, .08); box-shadow: 0 0 0 42px rgba(29, 85, 75, .018), 0 0 0 84px rgba(29, 85, 75, .015); pointer-events: none;
+    }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(400px, .95fr); align-items: center; gap: 64px; position: relative; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 25px; height: 1px; background: var(--saffron); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 660px; margin: 20px 0 20px; font: 500 clamp(42px, 5.3vw, 68px)/1.04 var(--serif); letter-spacing: -.055em; }
+    h1 em { font-style: normal; color: var(--green); }
+    .hero-copy { max-width: 570px; color: var(--ink-soft); font-size: 17px; line-height: 1.7; margin-bottom: 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+    .hero-proof { margin: 29px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 9px 18px; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .hero-proof span { display: inline-flex; align-items: center; gap: 7px; }
+    .proof-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--saffron); }
+    .hero-art { min-width: 0; position: relative; padding: 12px 20px 18px 0; animation: art-float 8s ease-in-out infinite; }
+    .preview-window { border: 1px solid #d9d9cd; border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); transform: rotate(1.2deg); }
+    .preview-topbar { min-height: 48px; padding: 0 17px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: #fbfaf6; }
+    .window-dots { display: flex; gap: 5px; }
+    .window-dots i { width: 6px; height: 6px; display: block; border-radius: 50%; background: #d5d7cf; }
+    .window-dots i:first-child { background: #d7a07a; }
+    .preview-label { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 10px; font-weight: 700; }
+    .preview-lock { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; color: var(--green); background: var(--green-light); font-size: 9px; font-weight: 700; }
+    .preview-body { display: grid; grid-template-columns: 1fr 124px; min-height: 255px; }
+    .preview-paper { padding: 24px 26px; border-right: 1px solid var(--line); }
+    .preview-caption { text-transform: uppercase; color: var(--muted); letter-spacing: .13em; font-size: 8px; font-weight: 800; margin-bottom: 19px; }
+    .preview-paper h3 { font: 600 18px/1.25 var(--serif); letter-spacing: -.025em; margin: 0 0 12px; }
+    .preview-paper p { color: var(--ink-soft); font: 12px/1.85 var(--serif); margin: 0 0 9px; }
+    .preview-paper .preview-mark { background: var(--warning-bg); color: var(--warning); border-radius: 3px; padding: 0 2px; }
+    .preview-side { padding: 17px 13px; background: #fbfaf6; display: flex; flex-direction: column; }
+    .mini-label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .preview-side strong { font-size: 12px; margin: 8px 0 4px; }
+    .preview-side small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .waveform { display: flex; align-items: center; height: 34px; gap: 3px; margin: 12px 0 15px; }
+    .waveform span { width: 3px; height: var(--h); border-radius: 3px; background: #79a094; opacity: .8; }
+    .preview-status { margin-top: auto; border-top: 1px solid var(--line); padding-top: 11px; display: flex; align-items: center; gap: 6px; color: var(--green); font-size: 9px; font-weight: 700; }
+    .status-dot { display: inline-block; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #4c916e; }
+    .floating-note { position: absolute; left: -25px; bottom: 1px; display: flex; align-items: center; gap: 11px; padding: 12px 16px; border: 1px solid rgba(221, 220, 210, .9); border-radius: 14px; background: rgba(255, 254, 250, .95); box-shadow: var(--shadow-soft); animation: note-in .75s .25s both; }
+    .floating-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--green); background: var(--green-light); }
+    .floating-icon svg { width: 15px; height: 15px; }
+    .floating-note strong { display: block; font-size: 10px; line-height: 1.4; }
+    .floating-note small { display: block; color: var(--muted); font-size: 9px; margin-top: 2px; }
+    .section { padding: 100px 0; }
+    .section-tight { padding: 65px 0; }
+    .section-head { max-width: 680px; margin-bottom: 38px; }
+    .section-head h2 { font: 500 clamp(32px, 3.5vw, 48px)/1.12 var(--serif); letter-spacing: -.045em; margin: 15px 0 13px; }
+    .section-head p { color: var(--ink-soft); max-width: 600px; margin-bottom: 0; font-size: 15px; line-height: 1.7; }
+    .metrics { padding: 0 0 40px; }
+    .metrics-card { display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: rgba(255, 254, 250, .55); }
+    .metric { min-height: 120px; padding: 24px 30px; display: flex; align-items: center; gap: 18px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric-number { font: 500 37px/1 var(--serif); letter-spacing: -.05em; color: var(--green); white-space: nowrap; }
+    .metric-copy strong { display: block; font-size: 12px; }
+    .metric-copy small { display: block; color: var(--muted); font-size: 10px; line-height: 1.45; margin-top: 4px; }
+    .metrics-note { color: var(--muted); text-align: right; margin: 9px 4px 0; font-size: 10px; }
+    .workbench-section { background: #e9e8df; position: relative; overflow: hidden; }
+    .workbench-section::before { content: ""; position: absolute; width: 460px; height: 460px; border-radius: 50%; left: -250px; top: 100px; border: 1px solid rgba(29, 85, 75, .11); box-shadow: 0 0 0 30px rgba(29, 85, 75, .025), 0 0 0 60px rgba(29, 85, 75, .02); pointer-events: none; }
+    .workbench-section > .container { position: relative; }
+    .workbench-head { display: flex; justify-content: space-between; align-items: end; gap: 22px; margin-bottom: 30px; }
+    .workbench-head .section-head { margin: 0; }
+    .local-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #cbd7cd; border-radius: 999px; color: var(--green); background: rgba(255,255,255,.55); font-size: 10px; font-weight: 700; }
+    .local-badge svg { width: 13px; height: 13px; }
+    .workbench { background: var(--surface); border: 1px solid #d6d8ce; border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 22px 60px rgba(34, 50, 44, .11); }
+    .workbench-top { min-height: 61px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 22px; border-bottom: 1px solid var(--line); background: #fcfbf7; }
+    .workbench-title { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .workbench-glyph { width: 32px; height: 32px; display: grid; place-items: center; color: var(--green); background: var(--green-light); border-radius: 10px; }
+    .workbench-glyph svg { width: 16px; height: 16px; }
+    .workbench-title strong { display: block; font-size: 12px; }
+    .workbench-title small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .session-status { display: inline-flex; align-items: center; gap: 7px; min-height: 29px; padding: 0 10px; color: #576660; border-radius: 999px; background: #eeefe9; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .session-status.pending { background: #fff0c9; color: #745414; }
+    .session-status.approved { background: #deeee6; color: #205c46; }
+    .workbench-grid { display: grid; grid-template-columns: 226px minmax(0, 1fr) 210px; min-height: 510px; }
+    .workbench-panel { padding: 22px 18px; }
+    .case-panel { background: #fbfaf6; border-right: 1px solid var(--line); }
+    .review-panel { background: #fbfaf6; border-left: 1px solid var(--line); }
+    .panel-kicker { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 15px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; color: var(--ink-soft); font-size: 10px; font-weight: 700; margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 39px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; background: white; font-size: 11px; outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .field textarea { min-height: 74px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #78a094; box-shadow: 0 0 0 3px rgba(29, 85, 75, .09); }
+    .field input:disabled, .field select:disabled { color: var(--muted); background: #f4f3ef; }
+    .field-hint { color: var(--muted); font-size: 9px; line-height: 1.5; margin: 6px 0 0; }
+    .soft-rule { height: 1px; background: var(--line); margin: 19px 0; }
+    .editor-panel { min-width: 0; display: flex; flex-direction: column; padding: 19px 22px 18px; }
+    .editor-topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .language-label { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--ink-soft); font-weight: 700; }
+    .language-select { border: 1px solid var(--line); border-radius: 8px; background: #fff; min-height: 32px; padding: 0 27px 0 9px; font-size: 10px; }
+    .autosave-label { color: var(--muted); font-size: 9px; display: inline-flex; align-items: center; gap: 5px; }
+    .autosave-label svg { width: 12px; height: 12px; color: var(--green); }
+    .editor-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 7px; border: 1px solid var(--line); border-radius: 10px 10px 0 0; background: #faf9f5; }
+    .tool-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 9px; border: 0; border-radius: 7px; color: var(--ink-soft); background: transparent; font-size: 9px; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease; }
+    .tool-button svg { width: 14px; height: 14px; }
+    .tool-button:hover { color: var(--green); background: var(--green-light); }
+    .tool-divider { height: 19px; width: 1px; background: var(--line); margin: 0 3px; }
+    .editor-wrap { position: relative; flex: 1; min-height: 264px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; background: white; }
+    #documentEditor {
+      min-height: 264px; width: 100%; padding: 25px clamp(18px, 4vw, 42px); color: #303b38;
+      font: 14px/1.95 var(--serif); white-space: pre-wrap; overflow-wrap: break-word;
+      outline: none; caret-color: var(--saffron);
+    }
+    #documentEditor p { margin: 0 0 14px; }
+    #documentEditor:empty::before { content: "Start typing the draft here…"; color: #a3aaa4; }
+    #documentEditor[contenteditable="false"] { background: #fcfbf7; color: #66726c; cursor: default; }
+    .low-confidence { color: var(--warning); background: var(--warning-bg); border-bottom: 1px dashed #c7983f; border-radius: 3px; padding: 0 2px; }
+    .editor-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 1px 0; color: var(--muted); font-size: 9px; }
+    .editor-foot span { display: inline-flex; align-items: center; gap: 5px; }
+    .audio-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #faf9f5; }
+    .audio-strip .button { min-height: 34px; padding: 0 12px; }
+    .audio-message { flex: 1 1 150px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .audio-strip audio { width: 100%; height: 34px; margin-top: 4px; }
+    .audio-file-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); font-size: 9px; }
+    .privacy-callout { display: flex; gap: 8px; padding: 10px 11px; margin-top: 10px; border-radius: 9px; background: #edf2ed; color: var(--green); font-size: 9px; line-height: 1.55; }
+    .privacy-callout svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 1px; }
+    .privacy-callout strong { font-weight: 800; }
+    .review-card { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: white; margin-bottom: 11px; }
+    .review-card h4 { margin: 0 0 6px; font-size: 10px; }
+    .review-card p { color: var(--muted); font-size: 9px; line-height: 1.55; margin: 0; }
+    .review-points { list-style: none; padding: 0; margin: 10px 0 0; }
+    .review-points li { display: flex; align-items: flex-start; gap: 7px; color: var(--ink-soft); font-size: 9px; line-height: 1.5; padding: 5px 0; }
+    .review-points svg { width: 12px; height: 12px; flex: 0 0 auto; color: var(--green); margin-top: 1px; }
+    .approval-actions { display: grid; gap: 7px; margin-top: 12px; }
+    .approval-actions .button { width: 100%; }
+    .review-meta { color: var(--muted); font-size: 9px; line-height: 1.5; margin-top: 10px; }
+    .audit-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .audit-list li { position: relative; padding: 0 0 12px 13px; color: var(--ink-soft); font-size: 9px; line-height: 1.4; border-left: 1px solid #d7ddd5; }
+    .audit-list li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .audit-list li::before { content: ""; width: 6px; height: 6px; position: absolute; left: -3.5px; top: 3px; border: 1px solid #fff; border-radius: 50%; background: #7eaa94; }
+    .audit-list time { display: block; color: #99a19a; font-size: 8px; margin-top: 3px; }
+    .workbench-bottom { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 20px; border-top: 1px solid var(--line); background: #fcfbf7; }
+    .bottom-note { color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .bottom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .export-wrap { position: relative; }
+    .export-menu { display: none; position: absolute; z-index: 10; right: 0; bottom: calc(100% + 8px); width: 190px; padding: 6px; background: white; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-soft); }
+    .export-menu.open { display: grid; animation: menu-in .16s ease both; }
+    .export-menu button { text-align: left; justify-content: flex-start; width: 100%; min-height: 38px; border-radius: 8px; }
+    .integrity-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 9px; margin-top: 10px; }
+    .hash-value { color: var(--ink-soft); max-width: 100%; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 8px; }
+    .prototype-note { display: flex; align-items: flex-start; gap: 11px; max-width: 840px; margin: 20px auto 0; padding: 13px 16px; color: #63532e; background: #f8efd8; border: 1px solid #e8d9b1; border-radius: 12px; font-size: 10px; line-height: 1.6; }
+    .prototype-note svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; }
+    .workflow { background: var(--surface); }
+    .workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .workflow-card { min-height: 225px; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-muted); position: relative; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .workflow-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-soft); border-color: #c1cec4; }
+    .step-num { color: #b5bdb6; font: 500 26px/1 var(--serif); }
+    .step-icon { width: 42px; height: 42px; display: grid; place-items: center; margin: 25px 0 17px; border-radius: 13px; color: var(--green); background: var(--green-light); }
+    .step-icon svg { width: 20px; height: 20px; }
+    .workflow-card h3 { font: 500 21px/1.2 var(--serif); letter-spacing: -.025em; margin: 0 0 8px; }
+    .workflow-card p { color: var(--ink-soft); font-size: 12px; line-height: 1.65; margin: 0; max-width: 270px; }
+    .workflow-arrow { position: absolute; top: 28px; right: 25px; color: #c0c8c0; font-size: 18px; }
+    .workflow-card:last-child .workflow-arrow { display: none; }
+    .features { background: var(--paper); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .feature-card { padding: 24px 24px 22px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: rgba(255,254,250,.7); transition: transform .25s ease, background .25s ease, box-shadow .25s ease; }
+    .feature-card:hover { transform: translateY(-4px); background: white; box-shadow: var(--shadow-soft); }
+    .feature-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #d6e1d8; border-radius: 11px; color: var(--green); background: #f0f5ef; }
+    .feature-icon svg { width: 17px; height: 17px; }
+    .feature-card h3 { font-size: 13px; margin: 17px 0 7px; }
+    .feature-card p { color: var(--ink-soft); font-size: 11px; line-height: 1.65; margin: 0; }
+    .security { color: white; background: #183f39; position: relative; overflow: hidden; }
+    .security::after { content: ""; width: 560px; height: 560px; position: absolute; top: -270px; right: -200px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; box-shadow: 0 0 0 40px rgba(255,255,255,.025), 0 0 0 80px rgba(255,255,255,.02); }
+    .security .eyebrow { color: #bcd5c5; }
+    .security .section-head { position: relative; z-index: 1; }
+    .security .section-head p { color: #c5d2cb; }
+    .security .section-head h2 { color: white; }
+    .security-layout { position: relative; z-index: 1; display: grid; grid-template-columns: .85fr 1.15fr; gap: 58px; align-items: center; }
+    .security-list { display: grid; gap: 10px; }
+    .security-item { display: flex; align-items: flex-start; gap: 13px; padding: 15px 16px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: rgba(255,255,255,.055); transition: background .2s ease, transform .2s ease; }
+    .security-item:hover { background: rgba(255,255,255,.1); transform: translateX(3px); }
+    .security-check { width: 25px; height: 25px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; color: #b9d9c5; background: rgba(183,220,194,.13); }
+    .security-check svg { width: 13px; height: 13px; }
+    .security-item strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .security-item small { display: block; color: #c1d0c8; font-size: 10px; line-height: 1.5; }
+    .security-disclaimer { color: #b6c9bf; font-size: 10px; line-height: 1.65; margin: 18px 0 0; }
+    .contact { background: #efece3; }
+    .contact-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(360px, 1.2fr); gap: 80px; align-items: start; }
+    .contact .section-head { margin-bottom: 20px; }
+    .contact-details { color: var(--ink-soft); font-size: 13px; line-height: 1.7; }
+    .contact-detail-line { display: flex; gap: 10px; align-items: center; margin-top: 15px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .contact-detail-line svg { width: 16px; height: 16px; }
+    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 25px; border: 1px solid #dcdacf; border-radius: var(--radius-lg); background: rgba(255,254,250,.78); box-shadow: var(--shadow-soft); }
+    .contact-form .field { margin: 0; }
+    .contact-form .field.full { grid-column: 1 / -1; }
+    .contact-form .field label { font-size: 11px; }
+    .contact-form .field input, .contact-form .field textarea { min-height: 44px; font-size: 12px; padding: 11px 12px; }
+    .contact-form .field textarea { min-height: 110px; }
+    .contact-submit { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 3px; }
+    .form-status { min-height: 20px; flex: 1 1 210px; color: var(--green); font-size: 10px; line-height: 1.5; }
+    .form-honesty { grid-column: 1 / -1; color: var(--muted); font-size: 9px; line-height: 1.5; margin: -4px 0 0; }
+    .site-footer { background: #142f2b; color: white; padding: 38px 0 25px; }
+    .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-bottom: 26px; border-bottom: 1px solid rgba(255,255,255,.15); }
+    .site-footer .brand-mark { color: var(--green-deep); background: #cadbcc; box-shadow: none; }
+    .site-footer .brand-word { color: white; }
+    .site-footer .brand-word span { color: #b8d1c2; }
+    .footer-tagline { color: #b5c7bd; font-size: 11px; margin: 10px 0 0 49px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px 25px; color: #d0dbd4; font-size: 10px; }
+    .footer-links a { transition: color .2s ease; }
+    .footer-links a:hover { color: white; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 15px; padding-top: 18px; color: #9eb2a7; font-size: 9px; }
+    .footer-bottom p { margin: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .print-header { display: none; }
+    .toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; color: white; background: #233d37; box-shadow: var(--shadow); font-size: 11px; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .reveal { opacity: 1; transform: none; }
+    .has-motion .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1); }
+    .has-motion .reveal.in-view { opacity: 1; transform: translateY(0); }
+    .has-motion .stagger-1 { transition-delay: .08s; }
+    .has-motion .stagger-2 { transition-delay: .16s; }
+    .has-motion .stagger-3 { transition-delay: .24s; }
+    .hero-copy-block { animation: hero-in .75s .05s both; }
+    .hero-art { animation: hero-in .8s .18s both, art-float 8s 1s ease-in-out infinite; }
+    @keyframes hero-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes art-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+    @keyframes note-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes menu-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .recording .status-dot { background: #be624e; animation: record-pulse 1.2s ease-in-out infinite; }
+    .recording .session-status { color: #a34436; background: #fff0eb; }
+    @keyframes record-pulse { 50% { box-shadow: 0 0 0 5px rgba(190,98,78,.15); opacity: .55; } }
+    @media (max-width: 1050px) {
+      .hero-grid { gap: 36px; grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); }
+      .workbench-grid { grid-template-columns: 205px minmax(0, 1fr); }
+      .review-panel { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .review-panel .panel-kicker { grid-column: 1 / -1; margin-bottom: -4px; }
+      .review-panel .review-card { margin-bottom: 0; }
+      .review-panel .audit-block { grid-column: 1 / -1; }
+      .audit-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; }
+    }
+    @media (max-width: 760px) {
+      .container { width: min(var(--max), calc(100% - 36px)); }
+      .nav-wrap { min-height: 68px; gap: 12px; }
+      .menu-toggle { display: inline-flex; width: 42px; height: 42px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.5); cursor: pointer; }
+      .menu-toggle svg { width: 19px; height: 19px; }
+      .site-nav { display: none; position: absolute; top: calc(100% + 1px); left: 0; right: 0; padding: 14px 22px 18px; border-bottom: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-soft); align-items: stretch; gap: 0; }
+      .site-nav.open { display: grid; animation: menu-in .18s ease both; }
+      .site-nav a { padding: 12px 2px; border-bottom: 1px solid rgba(221,220,210,.7); }
+      .site-nav a:last-child { border-bottom: 0; }
+      .site-nav a::after { display: none; }
+      .nav-actions { margin-left: auto; }
+      .nav-actions .button { min-height: 40px; padding: 0 13px; font-size: 11px; }
+      .hero { padding: 63px 0 55px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 38px; }
+      .hero-copy-block { max-width: 650px; }
+      h1 { max-width: 620px; font-size: clamp(42px, 9vw, 62px); }
+      .hero-copy { font-size: 15px; }
+      .hero-art { width: min(560px, 100%); margin: 0 auto; padding-left: 10px; }
+      .floating-note { left: 0; }
+      .section { padding: 75px 0; }
+      .section-tight { padding: 48px 0; }
+      .metrics-card { grid-template-columns: 1fr; }
+      .metric { min-height: 94px; padding: 17px 22px; }
+      .metric + .metric { border-left: 0; border-top: 1px solid var(--line); }
+      .metric-number { width: 86px; text-align: center; font-size: 33px; }
+      .metrics-note { text-align: left; }
+      .workbench-head { align-items: flex-start; flex-direction: column; }
+      .workbench-head .section-head { margin-bottom: 0; }
+      .workbench-grid { grid-template-columns: 1fr; }
+      .case-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+      .case-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+      .case-fields .field:last-child { grid-column: 1 / -1; }
+      .review-panel { display: block; border-top: 1px solid var(--line); }
+      .review-panel .panel-kicker { margin: 0 0 15px; }
+      .review-panel .review-card { margin-bottom: 11px; }
+      .review-panel .audit-block { margin-top: 20px; }
+      .audit-list { display: block; }
+      .workflow-grid, .feature-grid { grid-template-columns: 1fr 1fr; }
+      .workflow-card { min-height: 212px; }
+      .workflow-arrow { display: none; }
+      .security-layout { grid-template-columns: 1fr; gap: 30px; }
+      .security .section-head { margin-bottom: 0; }
+      .contact-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-top { align-items: flex-start; flex-direction: column; }
+      .footer-tagline { margin-left: 0; }
+    }
+    @media (max-width: 520px) {
+      .container { width: calc(100% - 30px); }
+      .brand-word { font-size: 17px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
+      .nav-wrap { min-height: 62px; }
+      .nav-actions .button { padding: 0 11px; }
+      .nav-actions .button svg { display: none; }
+      .hero { padding: 53px 0 48px; }
+      h1 { font-size: clamp(39px, 12vw, 52px); }
+      .hero-copy { font-size: 14px; }
+      .hero-actions { display: grid; grid-template-columns: 1fr; }
+      .hero-actions .button { width: 100%; }
+      .hero-proof { gap: 8px 12px; }
+      .hero-art { padding: 2px 0 16px; }
+      .preview-window { border-radius: 17px; transform: none; }
+      .preview-body { grid-template-columns: 1fr 98px; min-height: 238px; }
+      .preview-paper { padding: 20px 16px; }
+      .preview-paper h3 { font-size: 16px; }
+      .preview-paper p { font-size: 10px; }
+      .preview-side { padding: 13px 9px; }
+      .floating-note { left: 4px; bottom: -2px; padding: 9px 11px; }
+      .floating-icon { width: 26px; height: 26px; }
+      .section-head h2 { font-size: 34px; }
+      .section-head p { font-size: 13px; }
+      .section { padding: 62px 0; }
+      .section-tight { padding: 38px 0; }
+      .workbench-top { padding: 10px 13px; }
+      .workbench-title { gap: 8px; }
+      .workbench-title strong { font-size: 11px; }
+      .session-status { font-size: 8px; padding: 0 8px; min-height: 26px; }
+      .workbench-panel { padding: 17px 14px; }
+      .editor-panel { padding: 16px 12px; }
+      .case-fields { grid-template-columns: 1fr; }
+      .case-fields .field:last-child { grid-column: auto; }
+      .editor-topline { align-items: flex-start; flex-direction: column; }
+      .editor-toolbar { gap: 3px; padding: 5px; }
+      .tool-button { padding: 0 7px; font-size: 8px; }
+      .editor-wrap, #documentEditor { min-height: 280px; }
+      #documentEditor { padding: 20px 17px; font-size: 13px; }
+      .workbench-bottom { align-items: flex-start; flex-direction: column; padding: 12px 14px; }
+      .bottom-actions { width: 100%; }
+      .bottom-actions > .button, .bottom-actions .export-wrap { flex: 1 1 auto; }
+      .bottom-actions .export-wrap > .button { width: 100%; }
+      .workflow-grid, .feature-grid { grid-template-columns: 1fr; }
+      .workflow-card { min-height: 0; padding: 22px; }
+      .step-icon { margin: 18px 0 14px; }
+      .feature-card { padding: 21px; }
+      .security-item { padding: 13px; }
+      .contact-form { grid-template-columns: 1fr; padding: 18px; }
+      .contact-form .field.full, .contact-submit, .form-honesty { grid-column: 1; }
+      .footer-links { gap: 14px 18px; }
+      .footer-bottom { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .has-motion .reveal { opacity: 1; transform: none; }
+    }
+
+    /* Reference inspired visual system: calm mint, open space, centered type. */
+    :root {
+      --paper: #f7f9f6;
+      --paper-2: #eff3ee;
+      --surface: #ffffff;
+      --surface-muted: #fbfcfa;
+      --ink: #1d2722;
+      --ink-soft: #66716b;
+      --muted: #8a958e;
+      --line: #e3e9e3;
+      --line-dark: #d4ddd5;
+      --green: #457d60;
+      --green-deep: #1c2b23;
+      --green-light: #e8f1e9;
+      --saffron: #80a88d;
+      --saffron-light: #e8f1e9;
+      --shadow: 0 24px 70px rgba(40, 58, 46, .09);
+      --shadow-soft: 0 10px 30px rgba(40, 58, 46, .055);
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+    body {
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(70, 112, 83, .13) .55px, transparent .65px);
+      background-size: 9px 9px;
+    }
+    main { display: flex; flex-direction: column; }
+    main > .hero { order: 0; }
+    main > .workbench-section { order: 1; }
+    main > .metrics { order: 2; }
+    main > .workflow { order: 3; }
+    main > .features { order: 4; }
+    main > .security { order: 5; }
+    main > .contact { order: 6; }
+    .site-header {
+      min-height: 58px;
+      background: rgba(248, 250, 247, .9);
+      border-bottom-color: rgba(221, 230, 222, .85);
+    }
+    .site-header.scrolled { background: rgba(248, 250, 247, .97); }
+    .nav-wrap { min-height: 62px; }
+    .brand-mark {
+      width: 29px; height: 29px; border-radius: 8px;
+      color: #f8faf7; background: #294b37; box-shadow: none;
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-word { font-size: 15px; letter-spacing: -.035em; }
+    .brand-word span { color: var(--green); }
+    .site-nav { gap: clamp(16px, 2.5vw, 30px); }
+    .site-nav a { font-size: 11px; font-weight: 600; }
+    .button { min-height: 39px; padding: 0 16px; font-size: 11px; }
+    .button-primary { background: #17221c; color: white; box-shadow: 0 5px 13px rgba(24, 38, 29, .12); }
+    .button-primary:hover { background: #294b37; }
+    .button-quiet { background: #fff; border-color: #e1e7e0; }
+    .hero {
+      padding: 74px 0 43px;
+      background: transparent;
+    }
+    .hero::before {
+      width: 650px; height: 650px; right: calc(50% - 325px); top: -475px;
+      border-color: rgba(58, 103, 69, .055);
+      box-shadow: 0 0 0 44px rgba(58, 103, 69, .012), 0 0 0 88px rgba(58, 103, 69, .01);
+    }
+    .hero-grid {
+      display: flex; flex-direction: column; align-items: center; gap: 40px;
+      text-align: center;
+    }
+    .hero-copy-block { display: flex; flex-direction: column; align-items: center; max-width: 760px; }
+    .eyebrow { color: #527b5e; font-size: 9px; letter-spacing: .13em; }
+    .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; background: #6b9a76; }
+    h1 {
+      max-width: 760px; margin: 17px 0 14px;
+      font: 500 clamp(44px, 6.5vw, 70px)/1.05 var(--serif);
+      letter-spacing: -.055em;
+    }
+    h1 em { color: #548162; }
+    .hero-copy { max-width: 500px; color: #758079; font-size: 13px; line-height: 1.65; margin-bottom: 21px; }
+    .hero-actions { justify-content: center; gap: 9px; }
+    .hero-actions .button { min-height: 36px; padding: 0 16px; font-size: 10px; }
+    .hero-proof { justify-content: center; margin-top: 18px; gap: 8px 15px; font-size: 9px; }
+    .proof-dot { width: 5px; height: 5px; background: #78a286; }
+    .hero-art {
+      width: min(760px, 100%); padding: 0; margin: 0 auto;
+      animation: hero-in .75s .18s both;
+    }
+    .preview-window {
+      transform: none; border-radius: 13px; border-color: #dfe6df;
+      box-shadow: 0 18px 50px rgba(36, 54, 41, .1);
+    }
+    .preview-topbar { min-height: 39px; background: #fcfdfb; }
+    .preview-body { min-height: 218px; grid-template-columns: minmax(0, 1fr) 150px; }
+    .preview-paper { padding: 22px 28px; text-align: left; }
+    .preview-paper h3 { font-size: 17px; }
+    .preview-paper p { font-size: 11px; }
+    .preview-side { text-align: left; background: #f9fbf8; }
+    .preview-lock { background: #edf4ee; }
+    .floating-note {
+      position: relative; left: auto; bottom: auto; width: max-content; max-width: 100%;
+      margin: -14px 0 0 24px; padding: 8px 12px; border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(36, 54, 41, .065);
+    }
+    .floating-icon { width: 26px; height: 26px; background: #edf4ee; }
+    .floating-note strong { font-size: 9px; }
+    .floating-note small { font-size: 8px; }
+    .section { padding: 76px 0; }
+    .section-tight { padding: 36px 0; }
+    .section-head { margin-bottom: 27px; }
+    .section-head h2 { font-size: clamp(30px, 4vw, 43px); }
+    .section-head p { color: var(--ink-soft); font-size: 13px; }
+    .workbench-section { background: rgba(239, 244, 239, .9); }
+    .workbench-section::before { display: none; }
+    .workbench-head { align-items: center; flex-direction: column; text-align: center; margin-bottom: 24px; }
+    .workbench-head .section-head { max-width: 640px; }
+    .workbench-head .section-head h2 { font-size: clamp(30px, 3.6vw, 42px); }
+    .local-badge { border-color: #dce7dd; background: rgba(255,255,255,.82); }
+    .workbench {
+      border-color: #e0e7df; border-radius: 16px; box-shadow: 0 17px 52px rgba(36, 54, 41, .085);
+    }
+    .workbench-top { min-height: 53px; background: #fbfcfa; }
+    .workbench-grid { min-height: 430px; }
+    .case-panel, .review-panel { background: #fafbf9; }
+    .workbench-panel { padding: 18px 15px; }
+    .editor-panel { padding: 18px; }
+    .field input, .field select, .field textarea, .language-select {
+      border-color: #e1e7e0; border-radius: 7px;
+    }
+    .editor-toolbar { background: #fbfcfa; border-color: #e1e7e0; }
+    .editor-wrap { border-color: #e1e7e0; }
+    #documentEditor { color: #34423a; }
+    .workbench-bottom { background: #fbfcfa; }
+    .metrics-card { background: rgba(255,255,255,.82); border-color: #e1e7e0; border-radius: 14px; }
+    .metric-number { color: #518064; }
+    .workflow { background: #fff; }
+    .workflow-card, .feature-card {
+      border-color: #e3e9e3; border-radius: 13px; background: #fcfdfb;
+      box-shadow: 0 5px 18px rgba(40, 58, 46, .025);
+    }
+    .workflow-card:hover, .feature-card:hover { border-color: #cfdfd1; }
+    .security { color: var(--ink); background: #edf3ed; }
+    .security::after { border-color: rgba(65, 110, 74, .1); box-shadow: 0 0 0 40px rgba(65,110,74,.018), 0 0 0 80px rgba(65,110,74,.012); }
+    .security .eyebrow { color: #527b5e; }
+    .security .section-head h2 { color: var(--ink); }
+    .security .section-head p, .security-disclaimer { color: var(--ink-soft); }
+    .security-item { border-color: #dce6dc; border-radius: 11px; background: rgba(255,255,255,.62); }
+    .security-item:hover { background: white; }
+    .security-item strong { color: var(--ink); }
+    .security-item small { color: var(--ink-soft); }
+    .security-check { color: #4b7959; background: #e5efe5; }
+    .contact { background: #f6f8f5; }
+    .contact-form { border-color: #e1e7e0; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(40,58,46,.045); }
+    .site-footer { color: var(--ink); background: #eaf0e9; }
+    .site-footer .brand-mark { color: white; background: #294b37; }
+    .site-footer .brand-word { color: var(--ink); }
+    .site-footer .brand-word span { color: var(--green); }
+    .site-footer .footer-tagline, .footer-links, .footer-bottom { color: #6b776f; }
+    .footer-top { border-bottom-color: #d9e2d9; }
+    .footer-links a:hover { color: var(--green-deep); }
+    @media (max-width: 760px) {
+      .hero { padding: 56px 0 35px; }
+      .hero-grid { gap: 31px; }
+      .hero-art { width: min(680px, 100%); }
+      .workbench-head { align-items: center; }
+    }
+    @media (max-width: 520px) {
+      .hero { padding: 45px 0 30px; }
+      .hero-art { padding: 0; }
+      .preview-body { grid-template-columns: 1fr 98px; min-height: 225px; }
+      .preview-paper { padding: 18px 14px; }
+      .floating-note { margin-left: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="Nyaya Scribe home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 4.5h8.2L18 8.3v11.2H6V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4.8v4h3.8M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-word">Nyaya <span>Scribe</span></span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <a href="#workspace">Workspace</a>
+        <a href="#workflow">How it works</a>
+        <a href="#features">Capabilities</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="button button-primary" href="#workspace">
+          Open workspace
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="siteNav">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy-block">
+          <span class="eyebrow">A typing partner for courtrooms</span>
+          <h1>Courtroom dictation, <em>kept in your hands.</em></h1>
+          <p class="hero-copy">A calm, typist-first workspace concept for Hindi, English and mixed-language court documents. Draft faster, correct with the audio, and keep every final decision with a human.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#workspace">
+              Try the workspace
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-quiet" href="#workflow">See the workflow</a>
+          </div>
+          <div class="hero-proof" aria-label="Product principles">
+            <span><i class="proof-dot"></i> Hindi + English</span>
+            <span><i class="proof-dot"></i> Human approval</span>
+            <span><i class="proof-dot"></i> Court-network first</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of the order editing workspace">
+          <div class="preview-window">
+            <div class="preview-topbar">
+              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="preview-label">Order desk <span>·</span> Case 0142</span>
+              <span class="preview-lock">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.3" y="7" width="9.4" height="6.6" rx="1.3" stroke="currentColor" stroke-width="1.2"/><path d="M5.4 7V5.3a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.2"/></svg>
+                Local draft
+              </span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-paper">
+                <div class="preview-caption">Sample order sheet · draft</div>
+                <h3>Before the Court of the Civil Judge</h3>
+                <p>The matter is listed today. The witness states, <span class="preview-mark">“I was near the south gate.”</span></p>
+                <p>List for further proceedings on 24 November 2026.</p>
+              </div>
+              <div class="preview-side">
+                <span class="mini-label">Audio review</span>
+                <strong>Linked to draft</strong>
+                <small>Listen back to a word before you approve it.</small>
+                <div class="waveform" aria-hidden="true">
+                  <span style="--h:9px"></span><span style="--h:16px"></span><span style="--h:11px"></span><span style="--h:24px"></span><span style="--h:14px"></span><span style="--h:29px"></span><span style="--h:18px"></span><span style="--h:11px"></span><span style="--h:21px"></span><span style="--h:14px"></span><span style="--h:27px"></span><span style="--h:12px"></span><span style="--h:19px"></span><span style="--h:9px"></span>
+                </div>
+                <span class="mini-label">Review gate</span>
+                <div class="preview-status"><i class="status-dot"></i> Human review required</div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-note">
+            <span class="floating-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4.3 5v4.1c0 3.8 2.3 6.5 5.7 8.4 3.4-1.9 5.7-4.6 5.7-8.4V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m7.5 9.8 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><strong>Designed around human review</strong><small>Nothing becomes final on its own.</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics section-tight" aria-label="Design targets">
+      <div class="container">
+        <div class="metrics-card reveal">
+          <div class="metric">
+            <div class="metric-number">02</div>
+            <div class="metric-copy"><strong>Core languages</strong><small>Hindi and English, including mixed dictation</small></div>
+          </div>
+          <div class="metric">
+            <div class="metric-number">01</div>
+            <div class="metric-copy"><strong>Human approval gate</strong><small>Every final document remains a human decision</small></div>
+          </div>
+          <div class="metric">
+            <div class="metric-number">10s</div>
+            <div class="metric-copy"><strong>Recovery target</strong><small>Proposed maximum unsaved work after interruption</small></div>
+          </div>
+        </div>
+        <p class="metrics-note">Targets proposed in the blueprint; they require validation in a court pilot.</p>
+      </div>
+    </section>
+
+    <section class="section workbench-section" id="workspace">
+      <div class="container">
+        <div class="workbench-head">
+          <div class="section-head reveal">
+            <span class="eyebrow">The order desk</span>
+            <h2>A focused space to draft, correct and review.</h2>
+            <p>Try the editor below with sample text. Your draft autosaves in this browser on this device; this preview does not send it anywhere.</p>
+          </div>
+          <span class="local-badge reveal">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 4.3 5v4.1c0 3.8 2.3 6.5 5.7 8.4 3.4-1.9 5.7-4.6 5.7-8.4V5L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.8 10h4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Local browser preview
+          </span>
+        </div>
+
+        <div class="workbench reveal" id="workbench" aria-label="Interactive court document workspace">
+          <div class="workbench-top">
+            <div class="workbench-title">
+              <span class="workbench-glyph" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5 2.7h7.2l3 3v11.6H5V2.7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 2.9v3.3h3M7.5 9h5M7.5 12h5M7.5 15h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+              <span><strong>Draft workspace</strong><small id="caseLabel">Sample Matter · Case 0142</small></span>
+            </div>
+            <span class="session-status" id="sessionStatus"><i class="status-dot"></i><span id="statusText">Draft · in progress</span></span>
+          </div>
+
+          <div class="workbench-grid">
+            <aside class="workbench-panel case-panel" aria-label="Case and template settings">
+              <p class="panel-kicker">Case details</p>
+              <div class="case-fields">
+                <div class="field">
+                  <label for="caseNumber">Case number</label>
+                  <input id="caseNumber" type="text" value="0142/2026" maxlength="40" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="caseTitle">Cause title</label>
+                  <input id="caseTitle" type="text" value="Sample Matter" maxlength="100" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="templateSelect">Court template</label>
+                  <select id="templateSelect">
+                    <option>Order sheet</option>
+                    <option>Bail order</option>
+                    <option>Summons</option>
+                    <option>Deposition</option>
+                    <option>Cause list notice</option>
+                  </select>
+                  <p class="field-hint" id="templateHint">Template label only in this preview; approved court wording must be configured locally.</p>
+                </div>
+              </div>
+              <div class="soft-rule"></div>
+              <p class="panel-kicker">Session options</p>
+              <div class="field">
+                <label for="keyboardLayout">Keyboard layout</label>
+                <select id="keyboardLayout">
+                  <option>Unicode · Mangal</option>
+                  <option>Kruti Dev 010</option>
+                  <option>Remington Gail</option>
+                  <option>InScript</option>
+                </select>
+                <p class="field-hint">Legacy font conversion needs a court-tested local module.</p>
+              </div>
+              <div class="field">
+                <label for="speakerMode">Speaker labels</label>
+                <select id="speakerMode">
+                  <option>Single speaker</option>
+                  <option>Judge</option>
+                  <option>Witness</option>
+                  <option>Advocate</option>
+                </select>
+              </div>
+              <div class="privacy-callout">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 4.3 5v4.1c0 3.8 2.3 6.5 5.7 8.4 3.4-1.9 5.7-4.6 5.7-8.4V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.8 10h4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span><strong>Kept in this browser.</strong> No cloud calls or analytics are included in this prototype.</span>
+              </div>
+            </aside>
+
+            <section class="editor-panel" aria-label="Document editor">
+              <div class="editor-topline">
+                <label class="language-label" for="languageSelect">Dictation language
+                  <select class="language-select" id="languageSelect">
+                    <option value="Hindi + English">Hindi + English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="English">English</option>
+                  </select>
+                </label>
+                <span class="autosave-label" id="saveLabel">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2v3.1m0 6.4v2.1m5.8-5.8h-3.1m-5.4 0H2.2m9.9-4.1-2.2 2.2M6.1 9.9l-2.2 2.2m8.2 0-2.2-2.2M6.1 6.1 3.9 3.9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  <span>Autosaved on this device</span>
+                </span>
+              </div>
+              <div class="print-header" id="printHeader" aria-hidden="true">
+                <h1 id="printTitle"></h1>
+                <p id="printCase"></p>
+                <p id="printTemplate"></p>
+              </div>
+              <div class="editor-toolbar" role="toolbar" aria-label="Editor actions">
+                <button class="tool-button" type="button" id="demoTextBtn" title="Insert example text">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 3.5h11v13h-11zM7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Insert sample
+                </button>
+                <span class="tool-divider" aria-hidden="true"></span>
+                <button class="tool-button" type="button" id="reviewWordBtn" title="Review the highlighted word against audio">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7.1 7.1 0 0 1 0 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  Review low-confidence
+                </button>
+                <span class="tool-divider" aria-hidden="true"></span>
+                <span class="tool-button" aria-live="polite"><span id="wordCount">0 words</span></span>
+              </div>
+              <div class="editor-wrap">
+                <div id="documentEditor" contenteditable="true" role="textbox" aria-label="Court document draft" aria-multiline="true" spellcheck="true">
+                  <p>ORDER SHEET</p>
+                  <p>The matter is listed today. The witness states, “I was near the <span class="low-confidence" title="Sample low-confidence phrase — check against audio">south gate</span>.”</p>
+                  <p>उपस्थित पक्षों को सुना गया। अगली सुनवाई के लिए मामला सूचीबद्ध किया जाए।</p>
+                  <p>List for further proceedings on 24 November 2026.</p>
+                </div>
+              </div>
+              <div class="editor-foot">
+                <span id="charCount">0 characters</span>
+                <span>Ctrl + Z to undo edits</span>
+                <span id="documentLanguage">Hindi + English draft</span>
+              </div>
+              <div class="audio-strip" id="audioStrip">
+                <button class="button button-primary button-small" id="recordBtn" type="button">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="3" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M4.7 9.5a5.3 5.3 0 0 0 10.6 0M10 14.8v2.5m-2.5 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  Start local recording
+                </button>
+                <button class="button button-quiet button-small" id="attachAudioBtn" type="button">Attach audio</button>
+                <input class="sr-only" id="audioFile" type="file" accept="audio/*" aria-label="Choose an audio file from this device">
+                <span class="audio-file-name" id="audioFileName" hidden></span>
+                <span class="audio-message" id="audioMessage">Audio capture stays in this browser. Transcription engine is not connected in this preview.</span>
+                <audio id="audioPlayer" controls hidden aria-label="Attached local audio playback"></audio>
+              </div>
+              <div class="integrity-line">
+                <button class="tool-button" id="hashBtn" type="button">Create SHA-256 draft hash</button>
+                <span class="hash-value" id="hashValue" aria-live="polite">No hash created</span>
+              </div>
+            </section>
+
+            <aside class="workbench-panel review-panel" aria-label="Review and audit">
+              <p class="panel-kicker">Review &amp; record</p>
+              <div class="review-card">
+                <h4>Human approval</h4>
+                <p id="reviewSummary">Submit this draft for a local review-state preview. The software never decides the case.</p>
+                <div class="approval-actions">
+                  <button class="button button-quiet button-small" id="submitReviewBtn" type="button">Submit for review</button>
+                  <button class="button button-approve button-small" id="approveBtn" type="button" hidden>Demo review: approve</button>
+                  <button class="button button-danger button-small" id="returnBtn" type="button" hidden>Return for edits</button>
+                  <button class="button button-quiet button-small" id="newVersionBtn" type="button" hidden>Create new version</button>
+                </div>
+                <p class="review-meta" id="approvalMeta">No reviewer identity is authenticated in this browser preview.</p>
+              </div>
+              <div class="review-card">
+                <h4>Before export</h4>
+                <ul class="review-points">
+                  <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.2 2.7 2.6 6.3-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Check uncertain words against audio</li>
+                  <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.2 2.7 2.6 6.3-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Confirm case details and template</li>
+                  <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.2 2.7 2.6 6.3-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Have an authorized person review</li>
+                </ul>
+              </div>
+              <div class="audit-block">
+                <p class="panel-kicker">Recent activity</p>
+                <ol class="audit-list" id="auditList" aria-live="polite"></ol>
+              </div>
+            </aside>
+          </div>
+
+          <div class="workbench-bottom">
+            <span class="bottom-note" id="bottomNote">Draft changes save in browser storage. Audio stays session-only.</span>
+            <div class="bottom-actions">
+              <button class="button button-quiet button-small" id="saveBtn" type="button">Save draft</button>
+              <div class="export-wrap">
+                <button class="button button-primary button-small" id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  Export
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="export-menu" id="exportMenu" role="menu">
+                  <button class="tool-button" id="wordExportBtn" type="button" role="menuitem">Download Word-compatible file</button>
+                  <button class="tool-button" id="printBtn" type="button" role="menuitem">Print / save as PDF</button>
+                  <button class="tool-button" id="textExportBtn" type="button" role="menuitem">Download plain text</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="prototype-note reveal">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.4" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v4m0-6h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span><strong>Prototype boundary:</strong> this page demonstrates the editing and approval flow. It does not include offline speech recognition, court authentication, tamper-proof audit storage, encryption at rest, or legal approval. Do not enter real case records or record real hearings here.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workflow" id="workflow">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">A clear human workflow</span>
+          <h2>From spoken words to a reviewed record.</h2>
+          <p>The blueprint’s central rule is simple: dictation can help prepare a draft, but only an authorized human can make it final.</p>
+        </div>
+        <div class="workflow-grid">
+          <article class="workflow-card reveal stagger-1">
+            <span class="step-num">01</span><span class="workflow-arrow" aria-hidden="true">→</span>
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <h3>Capture</h3>
+            <p>Record or dictate in Hindi, English or a mix. Keep the audio associated with the working draft for correction.</p>
+          </article>
+          <article class="workflow-card reveal stagger-2">
+            <span class="step-num">02</span><span class="workflow-arrow" aria-hidden="true">→</span>
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h14v15H5zM8 8h8M8 11.5h8M8 15h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m15.5 17.5 1.3 1.3 2.5-2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Correct</h3>
+            <p>Review the words, case details and court format. Audio playback and the editor should work together.</p>
+          </article>
+          <article class="workflow-card reveal stagger-3">
+            <span class="step-num">03</span>
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.4 2.8 7.5 7 10 4.2-2.5 7-5.6 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4.5-4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Approve</h3>
+            <p>Submit the draft for human review. Approval locks that version; a later change should create a new version.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Built for the work around dictation</span>
+          <h2>Practical details for a typist’s day.</h2>
+          <p>Features from the supplied blueprint, arranged around speed, familiar court workflows and careful human review.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card reveal stagger-1"><span class="feature-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M4 4.2h12v11.6H4zM7 7h6M7 10h6M7 13h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Typist-first editing</h3><p>Large, readable text, autosave feedback, keyboard-friendly actions and familiar court templates.</p></article>
+          <article class="feature-card reveal stagger-2"><span class="feature-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4.3 5v4.1c0 3.8 2.3 6.5 5.7 8.4 3.4-1.9 5.7-4.6 5.7-8.4V5L10 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.8 10h4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><h3>Offline-first architecture</h3><p>The target design runs on court-owned devices or a court network, with no public cloud speech service by default.</p></article>
+          <article class="feature-card reveal stagger-3"><span class="feature-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M4 15.8V4.2h12v11.6H4Z" stroke="currentColor" stroke-width="1.3"/><path d="M7 7.2h6M7 10h6M7 12.8h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="14.5" cy="14.5" r="2.2" fill="white" stroke="currentColor" stroke-width="1.1"/></svg></span><h3>Human approval gate</h3><p>Every final text needs an authorized reviewer. Approval state and edits belong in an audit trail.</p></article>
+          <article class="feature-card reveal stagger-1"><span class="feature-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.2"/></svg></span><h3>Hindi font paths</h3><p>Plan for Unicode Mangal and Kruti Dev output, with conversions checked by the typists who use them.</p></article>
+          <article class="feature-card reveal stagger-2"><span class="feature-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M3.5 5h13v10h-13zM6 8h8M6 11h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m13 13 1.5 1.5L17 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Case-ready formats</h3><p>Order sheets, bail orders, summons, depositions and notices can share case details and approved layouts.</p></article>
+          <article class="feature-card reveal stagger-3"><span class="feature-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3v7l4 2M17 10a7 7 0 1 1-2.05-4.95" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 3.5h3v3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Recovery and export</h3><p>Recover recent work after interruption and produce Word-compatible files, print-ready PDFs or plain text.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section security" id="privacy">
+      <div class="container security-layout">
+        <div class="section-head reveal">
+          <span class="eyebrow">Trust is part of the product</span>
+          <h2>Private by design. Human by default.</h2>
+          <p>Court audio and text are sensitive. A production deployment needs written court permission, a security review and controls agreed with the court’s IT team.</p>
+          <p class="security-disclaimer">This prototype contains no remote services. That does not make it a certified, secure or court-approved system.</p>
+        </div>
+        <div class="security-list">
+          <div class="security-item reveal stagger-1"><span class="security-check"><svg viewBox="0 0 16 16" fill="none"><path d="m3 8.2 3 2.8 7-6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Keep processing inside the court</strong><small>Use an on-device speech model and court-controlled storage in a real deployment.</small></span></div>
+          <div class="security-item reveal stagger-2"><span class="security-check"><svg viewBox="0 0 16 16" fill="none"><path d="m3 8.2 3 2.8 7-6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Give each role only what it needs</strong><small>Typist, judge, registrar and administrator access should be separated and authenticated.</small></span></div>
+          <div class="security-item reveal stagger-3"><span class="security-check"><svg viewBox="0 0 16 16" fill="none"><path d="m3 8.2 3 2.8 7-6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Record every important action</strong><small>Production audit history should be append-only, attributable and retained under court policy.</small></span></div>
+          <div class="security-item reveal"><span class="security-check"><svg viewBox="0 0 16 16" fill="none"><path d="m3 8.2 3 2.8 7-6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Let humans own the final text</strong><small>AI-assisted output stays a draft until an authorized person checks and approves it.</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="container contact-grid">
+        <div>
+          <div class="section-head reveal">
+            <span class="eyebrow">Start with a real workflow</span>
+            <h2>Bring the typists into the design.</h2>
+            <p>A useful pilot starts with court staff, real keyboard layouts, approved mock audio and written permission from the right authority.</p>
+          </div>
+          <p class="contact-details">Use this form to validate a request in the preview. It does not transmit or store your contact details.</p>
+          <div class="contact-detail-line">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 17s5.5-5.2 5.5-9.5a5.5 5.5 0 1 0-11 0C4.5 11.8 10 17 10 17Z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="7.5" r="1.7" stroke="currentColor" stroke-width="1.4"/></svg>
+            Court-led discovery · India
+          </div>
+        </div>
+        <form class="contact-form reveal" id="contactForm" novalidate>
+          <div class="field">
+            <label for="contactName">Your name</label>
+            <input id="contactName" name="name" type="text" autocomplete="name" placeholder="e.g. Ananya Rao" required minlength="2" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="contactEmail">Work email</label>
+            <input id="contactEmail" name="email" type="email" autocomplete="email" placeholder="name@organisation.gov.in" required maxlength="120">
+          </div>
+          <div class="field full">
+            <label for="contactOrganisation">Court or organisation</label>
+            <input id="contactOrganisation" name="organisation" type="text" autocomplete="organization" placeholder="Your court, department or organisation" required minlength="2" maxlength="120">
+          </div>
+          <div class="field full">
+            <label for="contactMessage">What workflow should we understand?</label>
+            <textarea id="contactMessage" name="message" placeholder="Tell us about the language, document type or typing workflow. Please do not include case records or sensitive details." required minlength="12" maxlength="1200"></textarea>
+          </div>
+          <div class="contact-submit">
+            <button class="button button-primary" type="submit">
+              Validate request
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="form-status" id="formStatus" role="status" aria-live="polite"></span>
+          </div>
+          <p class="form-honesty">This prototype validates entries in your browser only. Connect an approved endpoint before using the form for real requests.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a class="brand" href="#top" aria-label="Nyaya Scribe home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4.5h8.2L18 8.3v11.2H6V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4.8v4h3.8M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="brand-word">Nyaya <span>Scribe</span></span>
+          </a>
+          <p class="footer-tagline">A concept for careful court dictation workflows.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#workspace">Workspace</a><a href="#workflow">Workflow</a><a href="#features">Capabilities</a><a href="#privacy">Privacy</a><a href="#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span id="year"></span> Nyaya Scribe · Prototype experience</p>
+        <p>For mock content only. Not a court-approved system.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "nyaya-scribe-preview-v1";
+      const $ = (selector) => document.querySelector(selector);
+      const editor = $("#documentEditor");
+      const caseNumber = $("#caseNumber");
+      const caseTitle = $("#caseTitle");
+      const templateSelect = $("#templateSelect");
+      const languageSelect = $("#languageSelect");
+      const sessionStatus = $("#sessionStatus");
+      const statusText = $("#statusText");
+      const auditList = $("#auditList");
+      const audioPlayer = $("#audioPlayer");
+      const audioMessage = $("#audioMessage");
+      const toast = $("#toast");
+      const menuToggle = $("#menuToggle");
+      const siteNav = $("#siteNav");
+      let saveTimer = null;
+      let toastTimer = null;
+      let audioUrl = null;
+      let mediaRecorder = null;
+      let activeStream = null;
+      let audioChunks = [];
+      let recording = false;
+      let draft = {
+        documentText: editor.innerText,
+        caseNumber: caseNumber.value,
+        caseTitle: caseTitle.value,
+        template: templateSelect.value,
+        language: languageSelect.value,
+        status: "draft",
+        audit: [],
+        hash: ""
+      };
+
+      const localTime = () => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date());
+      const escapeHtml = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      const notify = (message) => {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
+      };
+      const getPlainText = () => editor.innerText.replace(/\r/g, "").trim();
+      const addAudit = (label) => {
+        draft.audit.unshift({ label, time: localTime() });
+        draft.audit = draft.audit.slice(0, 5);
+        renderAudit();
+      };
+      const renderAudit = () => {
+        if (!draft.audit.length) draft.audit = [{ label: "Local draft opened", time: localTime() }];
+        auditList.innerHTML = draft.audit.map((item) => "<li>" + escapeHtml(item.label) + "<time>" + escapeHtml(item.time) + "</time></li>").join("");
+      };
+      const persist = () => {
+        draft.documentText = getPlainText();
+        draft.caseNumber = caseNumber.value.trim();
+        draft.caseTitle = caseTitle.value.trim();
+        draft.template = templateSelect.value;
+        draft.language = languageSelect.value;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+          $("#saveLabel span").textContent = "Saved on this device · " + localTime();
+          $("#bottomNote").textContent = "Draft changes save in browser storage. Audio stays session-only.";
+          updateCaseLabel();
+          updateCounts();
+          return true;
+        } catch (error) {
+          $("#saveLabel span").textContent = "Local save unavailable";
+          $("#bottomNote").textContent = "Browser storage is unavailable; export a copy before closing.";
+          return false;
+        }
+      };
+      const scheduleSave = () => {
+        $("#saveLabel span").textContent = "Saving…";
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => {
+          persist();
+          if (!draft.audit.some((item) => item.label === "Draft autosaved")) addAudit("Draft autosaved");
+          persist();
+        }, 650);
+      };
+      const updateCaseLabel = () => {
+        const title = caseTitle.value.trim() || "Untitled matter";
+        const number = caseNumber.value.trim() || "No case number";
+        $("#caseLabel").textContent = title + " · Case " + number;
+      };
+      const updateCounts = () => {
+        const text = getPlainText();
+        const words = text.match(/\S+/g) || [];
+        $("#wordCount").textContent = words.length + (words.length === 1 ? " word" : " words");
+        $("#charCount").textContent = text.length + (text.length === 1 ? " character" : " characters");
+        $("#documentLanguage").textContent = languageSelect.value + " draft";
+      };
+      const renderStatus = () => {
+        sessionStatus.classList.remove("pending", "approved");
+        $("#workbench").classList.toggle("recording", recording);
+        if (draft.status === "pending") {
+          sessionStatus.classList.add("pending");
+          statusText.textContent = "Ready for human review";
+          $("#reviewSummary").textContent = "This version is awaiting the local demo review step.";
+          $("#submitReviewBtn").hidden = true;
+          $("#approveBtn").hidden = false;
+          $("#returnBtn").hidden = false;
+          $("#newVersionBtn").hidden = true;
+          $("#approvalMeta").textContent = "Review state shown for this preview only; no judge account is authenticated.";
+          editor.contentEditable = "true";
+        } else if (draft.status === "approved") {
+          sessionStatus.classList.add("approved");
+          statusText.textContent = "Approved · version locked";
+          $("#reviewSummary").textContent = "This version is marked approved in the local demo and its editor is locked.";
+          $("#submitReviewBtn").hidden = true;
+          $("#approveBtn").hidden = true;
+          $("#returnBtn").hidden = true;
+          $("#newVersionBtn").hidden = false;
+          $("#approvalMeta").textContent = "Prototype approval only. No identity, signature or legal authority is verified.";
+          editor.contentEditable = "false";
+        } else {
+          statusText.textContent = "Draft · in progress";
+          $("#reviewSummary").textContent = "Submit this draft for a local review-state preview. The software never decides the case.";
+          $("#submitReviewBtn").hidden = false;
+          $("#approveBtn").hidden = true;
+          $("#returnBtn").hidden = true;
+          $("#newVersionBtn").hidden = true;
+          $("#approvalMeta").textContent = "No reviewer identity is authenticated in this browser preview.";
+          editor.contentEditable = "true";
+        }
+        const disabled = draft.status === "approved";
+        caseNumber.disabled = disabled;
+        caseTitle.disabled = disabled;
+        templateSelect.disabled = disabled;
+        languageSelect.disabled = disabled;
+        $("#keyboardLayout").disabled = disabled;
+        $("#speakerMode").disabled = disabled;
+        $("#demoTextBtn").disabled = disabled;
+        $("#recordBtn").disabled = disabled && !recording;
+      };
+      const loadDraft = () => {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return;
+          const parsed = JSON.parse(stored);
+          if (!parsed || typeof parsed !== "object") return;
+          draft = { ...draft, ...parsed };
+          if (typeof draft.documentText === "string") editor.innerText = draft.documentText;
+          if (typeof draft.caseNumber === "string") caseNumber.value = draft.caseNumber;
+          if (typeof draft.caseTitle === "string") caseTitle.value = draft.caseTitle;
+          if ([...templateSelect.options].some((option) => option.value === draft.template || option.text === draft.template)) templateSelect.value = draft.template;
+          if ([...languageSelect.options].some((option) => option.value === draft.language)) languageSelect.value = draft.language;
+          if (!Array.isArray(draft.audit)) draft.audit = [];
+        } catch (error) {
+          $("#saveLabel span").textContent = "Saved draft could not be read";
+        }
+      };
+      const getSafeFilename = () => {
+        const raw = (caseNumber.value || "court-draft").trim();
+        return raw.replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "court-draft";
+      };
+      const downloadBlob = (blob, filename) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+      const getExportBody = () => {
+        const heading = caseTitle.value.trim() || "Untitled matter";
+        const number = caseNumber.value.trim() || "No case number";
+        return { heading, number, text: getPlainText() };
+      };
+      const closeExportMenu = () => {
+        $("#exportMenu").classList.remove("open");
+        $("#exportBtn").setAttribute("aria-expanded", "false");
+      };
+
+      loadDraft();
+      if (!draft.audit.length) addAudit("Local draft opened");
+      renderAudit();
+      updateCounts();
+      updateCaseLabel();
+      renderStatus();
+      if (draft.hash) $("#hashValue").textContent = draft.hash;
+      persist();
+      $("#year").textContent = new Date().getFullYear();
+
+      editor.addEventListener("input", () => {
+        if (draft.status === "approved") return;
+        if (draft.status === "pending") {
+          draft.status = "draft";
+          renderStatus();
+          addAudit("Draft reopened for editing");
+        }
+        draft.hash = "";
+        $("#hashValue").textContent = "No hash created";
+        updateCounts();
+        scheduleSave();
+      });
+      [caseNumber, caseTitle, templateSelect, languageSelect, $("#keyboardLayout"), $("#speakerMode")].forEach((control) => {
+        const invalidateReview = () => {
+          if (draft.status === "pending") {
+            draft.status = "draft";
+            renderStatus();
+            addAudit("Draft details changed after submission");
+          }
+          draft.hash = "";
+          $("#hashValue").textContent = "No hash created";
+        };
+        control.addEventListener("input", () => {
+          invalidateReview();
+          scheduleSave();
+        });
+        control.addEventListener("change", () => {
+          invalidateReview();
+          if (control === templateSelect) {
+            $("#templateHint").textContent = templateSelect.value + " selected. Configure and validate the official wording with the court.";
+            addAudit("Template selected: " + templateSelect.value);
+          }
+          if (control === languageSelect) addAudit("Language set to " + languageSelect.value);
+          scheduleSave();
+        });
+      });
+      caseNumber.addEventListener("input", updateCaseLabel);
+      caseTitle.addEventListener("input", updateCaseLabel);
+
+      $("#demoTextBtn").addEventListener("click", () => {
+        if (draft.status === "approved") return;
+        const sample = languageSelect.value === "Hindi"
+          ? "आदेश पत्र\n\nआज मामला प्रस्तुत हुआ। पक्षकारों को सुना गया। अगली सुनवाई के लिए मामला सूचीबद्ध किया जाए।"
+          : languageSelect.value === "English"
+            ? "ORDER SHEET\n\nThe matter is listed today. The parties have been heard. List for further proceedings on 24 November 2026."
+            : "ORDER SHEET\n\nThe matter is listed today. The witness states, “I was near the south gate.”\n\nउपस्थित पक्षों को सुना गया। अगली सुनवाई के लिए मामला सूचीबद्ध किया जाए।\n\nList for further proceedings on 24 November 2026.";
+        editor.innerText = sample;
+        draft.status = "draft";
+        draft.hash = "";
+        renderStatus();
+        addAudit("Sample dictation inserted");
+        scheduleSave();
+        notify("Sample text inserted. You can edit it directly.");
+        editor.focus();
+      });
+      $("#reviewWordBtn").addEventListener("click", () => {
+        if (audioPlayer.src && !audioPlayer.hidden) {
+          audioPlayer.currentTime = 0;
+          audioPlayer.play().catch(() => notify("Use the audio controls to play the attached recording."));
+          notify("Playing the attached audio from the beginning for review.");
+        } else {
+          notify("Attach a recording first to review uncertain words against audio.");
+        }
+      });
+      $("#saveBtn").addEventListener("click", () => {
+        const saved = persist();
+        if (!draft.audit.some((item) => item.label === "Draft saved")) addAudit("Draft saved");
+        persist();
+        notify(saved ? "Draft saved on this device." : "Browser storage is unavailable. Export a copy.");
+      });
+      $("#submitReviewBtn").addEventListener("click", () => {
+        if (!getPlainText()) {
+          notify("Add draft text before submitting it for review.");
+          editor.focus();
+          return;
+        }
+        draft.status = "pending";
+        draft.hash = "";
+        addAudit("Draft submitted for human review");
+        renderStatus();
+        persist();
+        notify("Draft marked ready for human review in this preview.");
+      });
+      $("#approveBtn").addEventListener("click", () => {
+        draft.status = "approved";
+        addAudit("Version marked approved in demo");
+        renderStatus();
+        persist();
+        notify("Demo approval recorded. This is not a legal signature.");
+      });
+      $("#returnBtn").addEventListener("click", () => {
+        draft.status = "draft";
+        addAudit("Draft returned for edits");
+        renderStatus();
+        persist();
+        notify("Draft returned to editing.");
+      });
+      $("#newVersionBtn").addEventListener("click", () => {
+        draft.status = "draft";
+        draft.hash = "";
+        addAudit("New editable version started");
+        renderStatus();
+        persist();
+        notify("New editable version started. Review state has been reset for this working copy.");
+        editor.focus();
+      });
+      $("#hashBtn").addEventListener("click", async () => {
+        const content = [caseNumber.value.trim(), caseTitle.value.trim(), templateSelect.value, getPlainText()].join("\n");
+        if (!window.crypto || !window.crypto.subtle) {
+          $("#hashValue").textContent = "SHA-256 requires a secure browser context.";
+          return;
+        }
+        try {
+          const bytes = new TextEncoder().encode(content);
+          const hash = await window.crypto.subtle.digest("SHA-256", bytes);
+          draft.hash = Array.from(new Uint8Array(hash)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+          $("#hashValue").textContent = draft.hash;
+          addAudit("Draft SHA-256 hash created");
+          persist();
+          notify("Draft hash created. It is a fingerprint only, not tamper-proof storage.");
+        } catch (error) {
+          $("#hashValue").textContent = "Unable to create hash in this browser.";
+        }
+      });
+
+      $("#exportBtn").addEventListener("click", () => {
+        const open = !$("#exportMenu").classList.contains("open");
+        $("#exportMenu").classList.toggle("open", open);
+        $("#exportBtn").setAttribute("aria-expanded", String(open));
+      });
+      $("#wordExportBtn").addEventListener("click", () => {
+        const data = getExportBody();
+        const html = "<!doctype html><html><head><meta charset='utf-8'><title>" + escapeHtml(data.heading) + "</title><style>body{font-family:Calibri,Arial,sans-serif;margin:2.5cm;line-height:1.7}h1,h2{text-align:center}p{white-space:pre-wrap}</style></head><body><h2>" + escapeHtml(data.heading) + "</h2><p><strong>Case No.: " + escapeHtml(data.number) + "</strong></p><hr><p>" + escapeHtml(data.text).replace(/\n/g, "<br>") + "</p></body></html>";
+        downloadBlob(new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" }), getSafeFilename() + ".doc");
+        addAudit("Word-compatible file exported");
+        persist();
+        closeExportMenu();
+        notify("Word-compatible draft downloaded.");
+      });
+      $("#textExportBtn").addEventListener("click", () => {
+        const data = getExportBody();
+        const content = data.heading + "\nCase No.: " + data.number + "\n\n" + data.text;
+        downloadBlob(new Blob(["\ufeff", content], { type: "text/plain;charset=utf-8" }), getSafeFilename() + ".txt");
+        addAudit("Plain text exported");
+        persist();
+        closeExportMenu();
+        notify("Plain text draft downloaded.");
+      });
+      $("#printBtn").addEventListener("click", () => {
+        const data = getExportBody();
+        $("#printTitle").textContent = data.heading;
+        $("#printCase").textContent = "Case No.: " + data.number;
+        $("#printTemplate").textContent = templateSelect.value;
+        addAudit("Print or PDF export opened");
+        persist();
+        closeExportMenu();
+        window.print();
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".export-wrap")) closeExportMenu();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeExportMenu();
+          siteNav.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+        }
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "s") {
+          event.preventDefault();
+          $("#saveBtn").click();
+        }
+      });
+
+      const setAudio = (blob, name) => {
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(blob);
+        audioPlayer.src = audioUrl;
+        audioPlayer.hidden = false;
+        $("#audioFileName").hidden = false;
+        $("#audioFileName").textContent = name;
+        audioMessage.textContent = "Audio remains in this browser session only; no transcription engine is connected.";
+        addAudit("Local audio attached");
+        persist();
+      };
+      $("#attachAudioBtn").addEventListener("click", () => $("#audioFile").click());
+      $("#audioFile").addEventListener("change", (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("audio/")) {
+          notify("Choose an audio file to attach.");
+          event.target.value = "";
+          return;
+        }
+        setAudio(file, file.name);
+        notify("Audio attached for local playback only.");
+        event.target.value = "";
+      });
+      $("#recordBtn").addEventListener("click", async () => {
+        if (recording && mediaRecorder) {
+          mediaRecorder.stop();
+          recording = false;
+          $("#recordBtn").innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="5" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 8h6M7 11h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Start local recording';
+          renderStatus();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+          audioMessage.textContent = "Microphone recording is unavailable here. Attach an audio file from this device instead.";
+          notify("This browser does not support local audio recording.");
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(activeStream);
+          mediaRecorder.addEventListener("dataavailable", (event) => {
+            if (event.data && event.data.size) audioChunks.push(event.data);
+          });
+          mediaRecorder.addEventListener("stop", () => {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            setAudio(blob, "Local recording");
+            if (activeStream) activeStream.getTracks().forEach((track) => track.stop());
+            activeStream = null;
+            notify("Recording is available for playback in this session.");
+          }, { once: true });
+          mediaRecorder.start();
+          recording = true;
+          $("#recordBtn").innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg> Stop recording';
+          renderStatus();
+          audioMessage.textContent = "Recording locally. This preview does not transcribe or upload audio.";
+          addAudit("Local audio recording started");
+        } catch (error) {
+          audioMessage.textContent = "Microphone access was unavailable. You can attach an audio file from this device.";
+          notify("Microphone unavailable. Use Attach audio to choose a local file.");
+        }
+      });
+
+      const contactForm = $("#contactForm");
+      contactForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!contactForm.checkValidity()) {
+          contactForm.reportValidity();
+          $("#formStatus").textContent = "Check the required fields and email format.";
+          return;
+        }
+        $("#formStatus").textContent = "The details pass validation. This preview did not transmit or store them.";
+        notify("Form validation passed. Nothing was sent.");
+      });
+      contactForm.querySelectorAll("input, textarea").forEach((field) => field.addEventListener("input", () => {
+        $("#formStatus").textContent = "";
+      }));
+
+      menuToggle.addEventListener("click", () => {
+        const open = !siteNav.classList.contains("open");
+        siteNav.classList.toggle("open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      });
+      siteNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+        siteNav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      }));
+      const header = $(".site-header");
+      const setHeaderScroll = () => header.classList.toggle("scrolled", window.scrollY > 8);
+      window.addEventListener("scroll", setHeaderScroll, { passive: true });
+      setHeaderScroll();
+      if ("IntersectionObserver" in window) {
+        document.documentElement.classList.add("has-motion");
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: .08, rootMargin: "0px 0px -24px 0px" });
+        document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+      }
+      const navLinks = [...document.querySelectorAll(".site-nav a")];
+      if ("IntersectionObserver" in window) {
+        const navObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = "#" + entry.target.id;
+            navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === id));
+          });
+        }, { rootMargin: "-35% 0px -55% 0px" });
+        ["workspace", "workflow", "features", "privacy", "contact"].forEach((id) => {
+          const target = document.getElementById(id);
+          if (target) navObserver.observe(target);
+        });
+      }
+    })();
+  </script>
+  <style media="print">
+    @page { size: A4; margin: 20mm; }
+    body { background: white; color: #111; font: 12pt/1.65 Georgia, serif; }
+    .site-header, .hero, .metrics, .workflow, .features, .security, .contact, .site-footer,
+    .case-panel, .review-panel, .workbench-top, .editor-toolbar, .editor-topline, .audio-strip,
+    .integrity-line, .workbench-bottom, .prototype-note { display: none !important; }
+    .section.workbench-section { background: white; padding: 0 !important; }
+    .workbench-section .container { width: 100%; }
+    .workbench-head { display: none !important; }
+    .print-header { display: block; text-align: center; margin: 0 0 12mm; }
+    .print-header h1 { font: 600 15pt/1.3 Georgia, serif; letter-spacing: 0; margin: 0 0 4mm; }
+    .print-header p { font-size: 10pt; margin: 1mm 0; }
+    .workbench { border: 0; box-shadow: none; overflow: visible; }
+    .workbench-grid { display: block; min-height: 0; }
+    .editor-panel { padding: 0; }
+    .editor-wrap { border: 0; }
+    #documentEditor { min-height: 0; padding: 0; font: 12pt/1.75 Georgia, serif; color: #111; }
+  </style>
+</body>
+</html>

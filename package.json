@@ -1,0 +1,13 @@
+{
+  "name": "nyaya-scribe-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Responsive court dictation and document review prototype",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
